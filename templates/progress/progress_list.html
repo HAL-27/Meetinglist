@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}商品一覧{% endblock %}
+{% block content %}
+<h1>進捗一覧</h1>
+<a href="{% url 'progress_new' %}">新規作成</a>
+
+<form action="" method="get">
+  <label>案件名</label><input id="project" name="project" type="text" value="{{project}}">
+  <label>進捗状況</label>
+    <select name="category">
+      {% if category == "proposal" %}
+      <option value="proposal" selected>提案中</option>
+      {% else %}
+      <option value="proposal">提案中</option>
+      {% endif %}
+      {% if category == "prov_contract" %}
+      <option value="prov_contract" selected>仮契約中</option>
+      {% else %}
+      <option value="prov_contract">仮契約中</option>
+      {% endif %}
+      {% if category == "contract" %}
+      <option value="contract" selected>合意中</option>
+      {% else %}
+      <option value="contract">合意中</option>
+      {% endif %}
+      {% if category == "service" %}
+      <option value="service" selected>サービス開始</option>
+      {% else %}
+      <option value="service">サービス開始</option>
+      {% endif %}
+      {% if category == "trouble" %}
+      <option value="trouble" selected>トラブル対応</option>
+      {% else %}
+      <option value="trouble">トラブル対応</option>
+      {% endif %}
+    </select>
+  <button type="submit">検索</button>
+</form>
+
+<table class="table table-striped table-hover table-bordered">
+   <thead>
+       <tr>
+           <th>案件名</th>
+           <th>進捗内容</th>
+           <th>分類</th>
+           <th>担当者</th>
+           <th>更新日</th>
+           <th></th>
+       </tr>
+   </thead>
+   {% for progress in object_list %}
+   <tr ondblclick="trDoubleclick({{ progress.id }})">
+       <td>{{ progress.project.name }}</td>
+       <td>{{ progress.memo|truncatechars:20 }} </td>
+       <td>{{ progress.get_category_display }}</td>
+       <td>{{ progress.staff.name_jp }}</td>
+       <td>{{ progress.up_date }}</td>
+       <td><button class="btn btn-primary"onclick="location.href='{% url 'progress_edit' pk=progress.pk %}'">編集</button></td>
+   </tr>
+   {% endfor %}
+</table>
+
+{# ページの表示 #}
+{{ page_obj.number }} / {{ page_obj.paginator.num_pages }} ページ<br>
+
+{# 前へ #}
+{% if page_obj.has_previous %}
+<a href="?page=1">&laquo; 先頭</a>
+<a href="?page={{ page_obj.previous_page_number }}">前へ</a>
+{% endif %}
+
+{# 次へ #}
+{% if page_obj.has_next %}
+<a href="?page={{ page_obj.next_page_number }}">次へ</a>
+<a href="?page={{ page_obj.paginator.num_pages }}">最後 &raquo;</a>
+{% endif %}
+<script>
+function trDoubleclick(id){
+    alert(id);
+}
+</script>
+{% endblock %}
